@@ -182,7 +182,7 @@ Laboratório no sistema de referência, TF no sistema do grupo.
 | **TFs 01 a 13** | individuais: **um PR seu** no projeto do grupo |
 | **Game day (14) e projeto final (15)** | em grupo, com papéis de operação |
 
-Avaliação: TA 10% · TFs 40% · game day 10% · projeto final 40%
+Nota final: **prova** (prática 5,0 + teórica 5,0) × 0,8 · TFs até 1,5 · TAs até 0,5
 
 ---
 

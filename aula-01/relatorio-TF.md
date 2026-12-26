@@ -62,4 +62,4 @@ Computador com Docker, Git e GitHub CLI; conta no GitHub com acesso ao repositó
 
 ## 8. Relação com o projeto final
 
-O checklist de produção produzido aqui é o plano de trabalho do semestre: cada pendência é resolvida numa aula seguinte, e o checklist é revisto antes do go-live do projeto final. A especificação de release e o plano de reversão ensaiado são a base das especificações de estratégia de implantação (Módulo 5) e da implantação com reversão ao vivo exigida na apresentação à banca.
+O checklist de produção produzido aqui é o plano de trabalho do semestre: cada pendência é resolvida numa aula seguinte, e o checklist é revisto antes do go-live do projeto final. A especificação de release e o plano de reversão ensaiado são a base das especificações de estratégia de implantação (Módulo 5) e da implantação com reversão exigida na gravação da prova prática.

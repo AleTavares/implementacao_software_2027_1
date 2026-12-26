@@ -117,7 +117,7 @@ Cada encontro tem **3 horas** e segue o mesmo ritmo:
 
 | Aula | Tema | Caso de abertura | Laboratório | Entrega |
 |:---:|---|---|---|---|
-| 15 | Implantação de ponta a ponta | O semestre do seu grupo | Go-live do sistema do grupo; ensaio da implantação ao vivo | Projeto final **em grupo** + implantação e reversão ao vivo na banca |
+| 15 | Implantação de ponta a ponta | O semestre do seu grupo | Em casa: o Quadro recriado do zero, o painel DORA, a ida e a volta de uma versão | **Prova prática** em grupo, feita em casa (o projeto final, com gravação) + **prova teórica** individual, no dia |
 
 > As aulas são publicadas neste repositório ao longo do semestre. O link da aula aparece na tabela quando o material estiver disponível.
 
@@ -134,7 +134,7 @@ implementacao_software_2027_1/
 │   ├── repositorio-do-grupo.md   # Como o repositório do grupo é organizado (branch por aluno)
 │   ├── ambiente.md               # Instalação das ferramentas
 │   ├── learner-lab.md            # Guia do AWS Learner Lab (limites, credenciais, custos)
-│   ├── avaliacao.md              # Critérios e pesos de avaliação
+│   ├── avaliacao.md              # Critérios, pesos e como calcular a nota, passo a passo
 │   └── img/                      # Imagens gerais e ícones
 ├── aula-01/ … aula-15/           # Uma pasta por aula
 │   ├── README.md                 # Roteiro da aula (objetivos, agenda, links)
@@ -223,12 +223,13 @@ Spec da implantação (Markdown) → critérios de sucesso e de reversão → Ki
 
 Resumo (detalhes em [docs/avaliacao.md](docs/avaliacao.md)):
 
-| Componente | Peso |
+| Componente | Peso na nota final |
 |---|:---:|
-| TAs (questões antes da aula, 15×) | 10% |
-| TFs das Aulas 01 a 13 (individuais, via PR) | 40% |
-| Game day da Aula 14 (em grupo) | 10% |
-| Projeto final da Aula 15 (em grupo): sistema em produção + implantação e reversão ao vivo | 40% |
+| Prova (Aula 15): prática em grupo, 5,0 + teórica individual, 5,0 = 0 a 10, com peso 8 | 8,0 |
+| TFs das Aulas 01 a 14 (os das aulas 01 a 13 individuais, via PR; o *game day* da 14, em grupo) | 1,5 |
+| TAs (questões antes da aula, 15×) | 0,5 |
+
+**Nota final = (prova prática + prova teórica) × 0,8 + TFs + TAs.** A prova prática é o projeto final, feito em casa; a teórica é no dia da Aula 15.
 
 ## Bibliografia
 
