@@ -1,0 +1,19 @@
+# Node
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Segredos
+.env
+.env.*
+!.env.example
+*.pem
+
+# Python (scripts de geração)
+__pycache__/
+*.pyc
+
+# SO
+.DS_Store
+Thumbs.db

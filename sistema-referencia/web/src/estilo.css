@@ -1,0 +1,5 @@
+body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; color: #1d2b36; }
+h1 { color: #003a5d; }
+li { list-style: none; border-left: 4px solid #1fb6e0; padding: .25rem .75rem; margin: .75rem 0; background: #f3f7fa; }
+li p { margin: .25rem 0 0; }
+footer { margin-top: 2rem; font-size: .8rem; color: #5b6670; }

@@ -1,0 +1,135 @@
+name: Validar entrega
+
+# Roda no contexto do repositório base, sem fazer checkout do código do fork:
+# lê a lista de arquivos do PR e o texto do entrega.md pela API, só como dados.
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, edited]
+
+permissions:
+  pull-requests: write
+  contents: read
+
+jobs:
+  validar:
+    if: github.event.pull_request.state == 'open'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verificar escopo, caminho, título e RA
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          ADMIN_LOGIN: AleTavares
+          # Lista de RAs da turma, um por linha. O professor mantém a lista fora deste repositório.
+          RAS_DA_TURMA: ${{ secrets.RAS_DA_TURMA }}
+        run: |
+          set -euo pipefail
+          if [ "$PR_AUTHOR" = "$ADMIN_LOGIN" ]; then
+            echo "PR do professor: validação não se aplica."; exit 0
+          fi
+
+          FILES=$(gh api "repos/$REPO/pulls/$PR_NUMBER/files" --paginate --jq '.[].filename')
+          echo "Arquivos do PR:"; echo "$FILES"
+          ERROS=""       # problemas de formato: o PR fica aberto para correção
+          ERROS_RA=""    # problemas no RA: o PR é recusado (fechado)
+          CONFERIDO=nao
+
+          # 1) Aulas 01-13: entregas/aula-XX/RA/entrega.md (RA só com números). Aulas 14-15: entregas/aula-XX/grupo-NN/entrega.md
+          INVALIDOS=$(echo "$FILES" | grep -vE '^entregas/(aula-(0[1-9]|1[0-3])/[0-9]+|aula-1[45]/grupo-[0-9]{2})/entrega\.md$' || true)
+          if [ -n "$INVALIDOS" ]; then
+            ERROS="${ERROS}\n- Arquivos não permitidos (aulas 01-13: \`entregas/aula-XX/SEU-RA/entrega.md\`, com o RA só em números; aulas 14-15: \`entregas/aula-XX/grupo-NN/entrega.md\`):\n$(echo "$INVALIDOS" | sed 's/^/  - `/; s/$/`/')"
+          fi
+
+          # 2) Apenas um arquivo por PR
+          QTD=$(echo "$FILES" | grep -c . || true)
+          if [ "$QTD" -ne 1 ]; then
+            ERROS="${ERROS}\n- O PR deve conter exatamente 1 arquivo (contém $QTD)."
+          fi
+
+          # 3) Título no padrão [Aula XX] RA: NNN, sem o nome do aluno, ou [Aula 14|15] Grupo: NN - Nome do grupo
+          if ! echo "$PR_TITLE" | grep -qE '^\[Aula ((0[1-9]|1[0-3])\] RA: [0-9]+ *|1[45]\] Grupo: [0-9]{2} - .+)$'; then
+            ERROS="${ERROS}\n- Título fora do padrão. Use só \`[Aula XX] RA: SEU-RA\`, **sem o seu nome** (este repositório é público), ou, nas aulas 14 e 15, \`[Aula XX] Grupo: NN - NOME DO GRUPO\`."
+          fi
+
+          # 4) A aula do título bate com a pasta
+          AULA_T=$(echo "$PR_TITLE" | sed -nE 's/^\[Aula ([0-9]{2})\].*/\1/p')
+          AULA_P=$(echo "$FILES" | sed -nE 's#^entregas/aula-([0-9]{2})/.*#\1#p' | head -1)
+          if [ -n "$AULA_T" ] && [ -n "$AULA_P" ] && [ "$AULA_T" != "$AULA_P" ]; then
+            ERROS="${ERROS}\n- A aula do título ($AULA_T) é diferente da pasta (aula-$AULA_P)."
+          fi
+
+          # 5) O RA é o mesmo na pasta, no título e no entrega.md
+          RA=$(echo "$FILES" | sed -nE 's#^entregas/aula-[0-9]{2}/([0-9]+)/entrega\.md$#\1#p' | head -1)
+          RA_T=$(echo "$PR_TITLE" | sed -nE 's/^\[Aula [0-9]{2}\] RA: ([0-9]+).*/\1/p')
+          if [ -n "$RA" ] && [ -z "$INVALIDOS" ] && [ "$QTD" -eq 1 ]; then
+            if [ -n "$RA_T" ] && [ "$RA_T" != "$RA" ]; then
+              ERROS_RA="${ERROS_RA}\n- O RA do título ($RA_T) é diferente do RA da pasta ($RA)."
+            fi
+            TEXTO=$(gh api -H 'Accept: application/vnd.github.raw' "repos/$REPO/contents/$FILES?ref=refs/pull/$PR_NUMBER/head" | tr -d '\r')
+            RA_E=$(printf '%s\n' "$TEXTO" | sed -nE 's/^\*\*RA:\*\* *\[?([0-9]+)\]? *$/\1/p' | head -1)
+            if [ -z "$RA_E" ]; then
+              ERROS_RA="${ERROS_RA}\n- O \`entrega.md\` precisa da linha \`**RA:** SEU-RA\`, só com números."
+            elif [ "$RA_E" != "$RA" ]; then
+              ERROS_RA="${ERROS_RA}\n- O RA dentro do \`entrega.md\` ($RA_E) é diferente do RA da pasta ($RA)."
+            fi
+            if printf '%s\n' "$TEXTO" | grep -qiE '^\*\*(Aluno|Aluna|Nome)[^*]*:?\*\*'; then
+              ERROS="${ERROS}\n- Tire a linha com o seu nome do \`entrega.md\`: a entrega é identificada só pelo RA."
+            fi
+
+            # 6) O RA está na lista da turma
+            if [ -n "${RAS_DA_TURMA:-}" ]; then
+              CONFERIDO=sim
+              if ! printf '%s\n' "$RAS_DA_TURMA" | tr -d '\r' | tr ',; \t' '\n\n\n\n' | grep -qxF "$RA"; then
+                ERROS_RA="${ERROS_RA}\n- O RA $RA **não está na lista da turma**. Confira cada número. Se estiver certo, avise o professor."
+              fi
+            else
+              echo "::warning::Lista da turma não disponível (segredo RAS_DA_TURMA): o RA não foi conferido com a lista da turma."
+            fi
+
+            # 7) Cada conta do GitHub usa sempre o mesmo RA, e cada RA é de uma conta só
+            #    (contam os PRs abertos e os aceitos; os fechados sem aceite são ignorados)
+            OUTROS=$(gh api "repos/$REPO/pulls?state=all&per_page=100" --paginate \
+              --jq '.[] | select(.state == "open" or .merged_at != null) | [(.number|tostring), .user.login, .title] | @tsv')
+            while IFS=$'\t' read -r N LOGIN TIT; do
+              [ -n "$N" ] && [ "$N" != "$PR_NUMBER" ] && [ "$LOGIN" != "$ADMIN_LOGIN" ] || continue
+              RA_O=$(echo "$TIT" | sed -nE 's/^\[Aula [0-9]{2}\] RA: ([0-9]+).*/\1/p')
+              [ -n "$RA_O" ] || continue
+              if [ "$LOGIN" = "$PR_AUTHOR" ] && [ "$RA_O" != "$RA" ]; then
+                ERROS_RA="${ERROS_RA}\n- Você já entregou com outro RA ($RA_O, no PR #$N). Confira qual é o certo; se o errado foi o anterior, avise o professor."
+                break
+              elif [ "$LOGIN" != "$PR_AUTHOR" ] && [ "$RA_O" = "$RA" ]; then
+                ERROS_RA="${ERROS_RA}\n- O RA $RA já foi usado por outra conta do GitHub (PR #$N). Confira cada número; se o RA for mesmo o seu, avise o professor."
+                break
+              fi
+            done <<< "$OUTROS"
+          fi
+
+          # 8) Entrega de grupo: o número do título é o da pasta
+          GRUPO=$(echo "$FILES" | sed -nE 's#^entregas/aula-1[45]/grupo-([0-9]{2})/entrega\.md$#\1#p' | head -1)
+          GRUPO_T=$(echo "$PR_TITLE" | sed -nE 's/^\[Aula 1[45]\] Grupo: ([0-9]{2}).*/\1/p')
+          if [ -n "$GRUPO" ] && [ -n "$GRUPO_T" ] && [ "$GRUPO" != "$GRUPO_T" ]; then
+            ERROS="${ERROS}\n- O grupo do título ($GRUPO_T) é diferente do da pasta (grupo-$GRUPO)."
+          fi
+
+          if [ -n "$ERROS_RA" ]; then
+            printf "## ❌ Entrega recusada: problema no RA\n%b\n\nEste PR foi fechado. Corrija os itens acima na mesma branch e abra um **PR novo**. O que você já enviou não se perde.\n\nSe o seu RA está certo e mesmo assim foi recusado, avise o professor: talvez a lista da turma precise ser atualizada.\n\nRegras completas: entregas/README.md\n" "$ERROS_RA$ERROS" > corpo.md
+            gh pr comment "$PR_NUMBER" --repo "$REPO" --body-file corpo.md
+            gh pr close "$PR_NUMBER" --repo "$REPO"
+            exit 1
+          fi
+          if [ -n "$ERROS" ]; then
+            printf "## ❌ Entrega bloqueada\n\nCorrija os itens abaixo. Para o arquivo, faça um novo commit na mesma branch; para o título, edite-o no próprio PR:\n%b\n\nRegras completas: entregas/README.md\n" "$ERROS" > corpo.md
+            gh pr comment "$PR_NUMBER" --repo "$REPO" --body-file corpo.md
+            exit 1
+          fi
+          if [ -z "$RA" ]; then
+            MSG="✅ Entrega do grupo com o formato certo. Aguarde a correção do professor."
+          elif [ "$CONFERIDO" = sim ]; then
+            MSG="✅ Entrega válida para o RA **$RA**, que está na lista da turma. Se este não for o seu RA, corrija agora. Aguarde a correção do professor."
+          else
+            MSG="⚠️ O formato da entrega está certo, mas o RA **$RA** ainda **não foi conferido** com a lista da turma. Aguarde o professor."
+          fi
+          gh pr comment "$PR_NUMBER" --repo "$REPO" --body "$MSG"
