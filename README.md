@@ -81,7 +81,7 @@ Cada encontro tem **3 horas** e segue o mesmo ritmo:
 
 | Aula | Tema | Caso de abertura | Laboratório | Entrega (TF) |
 |:---:|---|---|---|---|
-| 06 | Migrations em produção | A coluna renomeada que derrubou a versão anterior (medido) | Migrations no pipeline, quem executa, *expand and contract* sob tráfego | Mudança de esquema sem indisponibilidade |
+| 06 | Migrations em produção | GoCardless: o `ALTER TABLE` instantâneo que parou a API | Migrations no pipeline, quem executa, *expand and contract* sob tráfego | Mudança de esquema sem indisponibilidade |
 | 07 | Proteger os dados | GitLab.com, 2017 | Backup e *snapshot* antes do deploy, restauração **testada**, seeds e anonimização (LGPD) | Restauração cronometrada + base de homologação anonimizada |
 
 ### 2º bimestre — Implantar e operar
@@ -92,7 +92,7 @@ Cada encontro tem **3 horas** e segue o mesmo ritmo:
 |:---:|---|---|---|---|
 | 08 | Zero downtime no Kubernetes | O *rolling update* que derrubava requisições (medido) | Recreate × rolling no kind, *probes*, desligamento gracioso, drenagem | Implantação sem erro sob carga, com as medidas |
 | 09 | Blue-green e canary com análise | CrowdStrike, 2024 | Argo Rollouts com Prometheus: a métrica decide promover ou reverter | Canary com reversão automática de uma release ruim |
-| 10 | Estratégias na AWS | Comparação medida das estratégias | Elastic Beanstalk: *rolling*, *immutable*, *traffic splitting* (canary) e *blue-green* por troca de URL, com a imagem do ECR | A mesma release com três estratégias, comparadas |
+| 10 | Estratégias na AWS | Como a própria AWS implanta o seu software | Elastic Beanstalk: *rolling*, *immutable*, *traffic splitting* (canary) e *blue-green* por troca de URL, com a imagem do ECR | A mesma release com três estratégias, comparadas |
 
 #### Módulo 6 — Entrega contínua e GitOps
 
@@ -176,7 +176,7 @@ O passo a passo está em [docs/repositorio-do-grupo.md](docs/repositorio-do-grup
 
 ## Ambiente
 
-Do seu computador: **Docker** (com Compose v2), **Git**, **kind** e **kubectl**, **AWS CLI v2**, **Terraform**, **GitHub CLI** e um editor (Kiro ou VS Code). As ferramentas de verificação (Trivy, Syft, cosign, k6) rodam como contêineres e não precisam ser instaladas. O passo a passo está em [docs/ambiente.md](docs/ambiente.md).
+Do seu computador: **Docker** (com Compose v2), **Git**, **kind** e **kubectl**, **AWS CLI v2**, **Terraform**, **GitHub CLI** e um editor (Kiro ou VS Code). As ferramentas de verificação (Trivy, Syft, cosign) rodam como contêineres e não precisam ser instaladas. O passo a passo está em [docs/ambiente.md](docs/ambiente.md).
 
 A parte de nuvem roda no **AWS Academy Learner Lab**. Leia [docs/learner-lab.md](docs/learner-lab.md) antes da Aula 03. Os pontos que mais derrubam alunos:
 
@@ -205,8 +205,7 @@ A parte de nuvem roda no **AWS Academy Learner Lab**. Leia [docs/learner-lab.md]
 | GitHub Actions (ambientes, aprovações) | Entrega contínua | 03, 11 |
 | Argo CD (ApplicationSet) | GitOps e ambientes de *preview* | 12 |
 | Amazon S3, CloudFront (plano B: Caddy + Let's Encrypt) | Front-end e HTTPS | 13 |
-| k6, Grafana | Carga durante as implantações, SLO | 08, 09, 14 |
-| Terraform | Infraestrutura no Learner Lab | 04, 07, 10, 13 |
+| Terraform | Infraestrutura no Learner Lab | 04, 10, 11, 13 |
 | Kiro | Spec-Driven Development | todas |
 
 ## Metodologia: Spec-Driven Development

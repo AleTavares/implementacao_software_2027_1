@@ -10,12 +10,12 @@ Tudo o que você precisa no seu computador para a disciplina. Faça **antes da A
 | Editor | Kiro ou VS Code | — | todas |
 | curl e jq | qualquer | `curl --version` e `jq --version` | todas |
 | **AWS CLI** v2 | 2.x | `aws --version` | 03, 04, 07, 10, 11, 13 |
-| **Terraform** | 1.11+ | `terraform version` | 04, 07, 10, 13 |
+| **Terraform** | 1.11+ | `terraform version` | 04, 10, 11, 13 |
 | **kind** e **kubectl** | recentes | `kind version` e `kubectl version --client` | 08, 09, 12, 14 |
 | Plugin **kubectl argo rollouts** | v1.11 | `kubectl argo rollouts version` | 09, 14 |
 | Linguagem do sistema do grupo | a do sistema | — | para rodar os testes localmente |
 
-As ferramentas de verificação e de carga **rodam em contêiner** e não precisam ser instaladas: Trivy, Syft, cosign, dbmate, k6, Argo CD CLI. Os laboratórios mostram o comando `docker run` de cada uma.
+As ferramentas de verificação **rodam em contêiner** e não precisam ser instaladas: Trivy, Syft, cosign, dbmate, Argo CD CLI. Os laboratórios mostram o comando `docker run` de cada uma.
 
 ## 1. Docker
 
@@ -34,7 +34,7 @@ Linux: para usar sem `sudo`, `sudo usermod -aG docker $USER` e entre de novo na 
 |---|---|---|
 | Memória | 6 GB ou mais | O cluster kind com Argo CD, Argo Rollouts e Prometheus (Aulas 09 e 12) |
 | Disco livre | 20 GB | Imagens de produção, versões do sistema, cluster kind |
-| Núcleos | 4 ou mais | O k6 gera carga durante as implantações |
+| Núcleos | 4 ou mais | Os laboratórios geram carga durante as implantações |
 
 No Docker Desktop: *Settings → Resources*.
 

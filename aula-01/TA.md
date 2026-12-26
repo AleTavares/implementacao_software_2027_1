@@ -134,43 +134,43 @@ Nesta disciplina, toda implantação começa por uma **spec** em Markdown, no re
 
 **1.** Segundo a investigação da SEC, qual combinação de falhas transformou a implantação da Knight Capital num prejuízo de mais de US$ 460 milhões?
 
-- a) Um erro de programação no código novo, que não tinha testes.
-- b) Um ataque externo aproveitou uma falha de segurança no roteador de ordens.
-- c) Implantação manual sem verificação de que os oito servidores tinham a mesma versão, código antigo reativado por uma flag reaproveitada, alertas que não chegavam a ninguém e uma reversão não planejada que piorou o problema.
-- d) A bolsa de Nova York mudou as regras sem avisar as corretoras.
-- e) O servidor que falhou tinha hardware defeituoso.
+- a) Um erro de programação no código novo, que foi para a produção sem testes e afetou os oito servidores ao mesmo tempo.
+- b) Um ataque externo, que aproveitou uma falha de segurança do roteador de ordens durante a troca de versão nos servidores da corretora.
+- c) Um defeito de hardware no oitavo servidor, que passou a repetir ordens antigas até alguém trocar a máquina.
+- d) Implantação manual sem conferência, flag reaproveitada, alertas que ninguém leu e uma reversão sem plano, que piorou o erro.
+- e) Uma mudança nas regras da bolsa, que entrou em vigor naquele dia sem que as corretoras fossem avisadas a tempo.
 
 **2.** Um time constrói a imagem da aplicação na homologação, testa, e depois roda `docker build` de novo no servidor de produção, "a partir do mesmo commit". Segundo a separação entre build, release e run, qual o problema?
 
-- a) Nenhum: o mesmo commit sempre gera a mesma imagem.
-- b) A imagem da produção é um artefato novo, que não foi o testado: dependências, imagem base ou ferramentas de build podem ter mudado entre os dois builds. O certo é construir uma vez e levar o mesmo artefato para todos os ambientes, mudando só a configuração.
-- c) O problema é só de tempo: o build demora.
-- d) O build deve acontecer só na produção, para economizar.
-- e) O problema é que a imagem deveria incluir o arquivo `.env` da produção.
+- a) A imagem da produção é outro artefato, que ninguém testou: a base ou as dependências podem ter mudado.
+- b) Nenhum: o mesmo commit gera sempre a mesma imagem, então o que foi testado na homologação vale para a produção.
+- c) Só o tempo: construir de novo atrasa a implantação, mas o resultado que chega à produção é o mesmo.
+- d) O build da homologação é que sobra: o certo é construir só na produção, com as ferramentas que ela tem.
+- e) Faltou incluir na imagem o arquivo `.env` da produção, para que a configuração viajasse junto com o código.
 
 **3.** O sistema está na versão `2.3.1`. A próxima release remove o campo `telefone` da resposta de `GET /clientes`, que um aplicativo parceiro usa. Pelo Versionamento Semântico, qual o número da próxima versão?
 
-- a) `2.3.2`, porque a mudança é pequena.
-- b) `2.4.0`, porque mudou o que a rota responde.
-- c) `3.0.0`, porque a mudança é incompatível com quem usa a rota.
-- d) `2.3.1-rc.1`, porque toda versão nova é candidata.
-- e) Tanto faz: o número da versão não tem significado.
+- a) `2.3.2`, porque só um campo mudou e a rota continua respondendo.
+- b) `2.4.0`, porque o formato da resposta mudou e isso é uma novidade.
+- c) `3.0.0`, porque a mudança quebra o aplicativo que usa a rota.
+- d) `2.3.1-rc.1`, porque toda versão nova começa como candidata.
+- e) `2.3.1`, porque remover um campo não acrescenta funcionalidade.
 
 **4.** Qual destes critérios de reversão serve para uma spec de release?
 
-- a) "Voltar se der algum problema."
-- b) "Voltar se os usuários reclamarem muito."
-- c) "Voltar se a taxa de respostas 5xx passar de 1% em 5 minutos, ou se `/health` não mostrar a versão nova em até 10 minutos depois da implantação."
-- d) "Não voltar: corrigir sempre para a frente."
-- e) "Voltar se o responsável pela release achar necessário."
+- a) "Voltar se a versão nova der algum problema sério na produção."
+- b) "Voltar se muitos usuários reclamarem na primeira hora depois da implantação."
+- c) "Não voltar: qualquer problema encontrado será corrigido com uma versão nova, sempre para a frente."
+- d) "Voltar se o responsável pela release, acompanhando os painéis, achar que é necessário."
+- e) "Voltar se as respostas 5xx passarem de 1% das requisições em 5 minutos."
 
 **5.** Sobre deploy e release, qual afirmação está correta?
 
-- a) São sinônimos: implantar uma versão é liberá-la ao usuário.
-- b) Implantar é colocar o código para rodar num ambiente (decisão técnica, que deveria ser frequente e reversível); liberar é tornar uma funcionalidade disponível ao usuário (decisão de negócio). Com feature flags, uma funcionalidade pode ser implantada desligada e liberada depois.
-- c) Release é o que acontece na homologação; deploy, na produção.
-- d) Deploy só existe em sistemas com Kubernetes.
-- e) Uma release sempre exige uma versão MAIOR nova.
+- a) Implantar é pôr o código para rodar num ambiente; liberar é deixar o usuário usar a funcionalidade, e pode vir depois.
+- b) São sinônimos: no momento em que uma versão entra na produção, as funcionalidades dela já estão liberadas para todos os usuários.
+- c) Release é o que acontece na homologação, para o time; deploy é o que acontece na produção, para os usuários, depois da aprovação.
+- d) Deploy é um conceito de quem usa Kubernetes; nos outros sistemas, a palavra correta é release.
+- e) Uma release sempre exige uma versão MAIOR nova; um deploy pode manter o número da versão anterior.
 
 ---
 
